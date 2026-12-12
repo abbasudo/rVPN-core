@@ -85,6 +85,35 @@ plan, resized by the answers above; nothing in it is built in phase 1.
 A patch growing large is a signal to reconsider depending on rVPN for that
 piece. Record that discussion here rather than letting the fork drift.
 
+### Build setting that differs (not a patch)
+
+Tamson builds `rvpn-server` and `rvpn` with
+`CARGO_PROFILE_RELEASE_OPT_LEVEL=3` in the environment
+(`tamson-server/deploy/hub/build-rvpn.sh`). The release profile in
+`rvpn/Cargo.toml` says `opt-level = "z"` and is not edited. Measured on the
+hub on 2026-12-12: `rvpn-server` 51 to 52 ms of CPU per megabyte as shipped,
+17 to 24 ms with `opt-level 3`; the client 57 ms against 16 to 20 ms. The
+binaries grow by about a quarter. Nothing in the protocol, the TLS
+handshake, the decoy or the padding is touched by it.
+
+### Seen while testing, not changed
+
+None of these is applied. Each is a candidate for upstream or for a decision.
+
+- `rvpn-server` logs two `info!` lines for every flow a client opens (flow
+  numbers only). Tamson's logging rules forbid a per-connection stream.
+  Today the unit's log is rate-limited instead; the fix is `debug!`.
+- The per-flow credit window in SOCKS mode is a constant of 256 KiB
+  (`INITIAL_FLOW_WINDOW`, `rvpn-core/src/protocol/multiplex.rs`), shared by
+  client and server. From Iran a bulk transfer in SOCKS mode ran at half the
+  speed of TUN mode. Both ends must change together.
+- The Linux TUN client keeps its tunnel MTU at the configured 1420 when the
+  server sends 1280; its kill-switch table uses `iifname == oifname`, which
+  nftables 1.0.6 (Debian 12) rejects; it will not start without `resolvconf`
+  or `resolvectl`.
+- `rvpn-server` takes 1 to 14 s from start to listening inside Tamson's exit
+  namespaces, longest in distant exits. Cause not found.
+
 ## Watch on update
 
 - The v1.3.7 logging change and the protocol v2 upgrade path noted upstream.
