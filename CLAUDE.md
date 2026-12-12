@@ -6,6 +6,30 @@ documented divergence from upstream. Most of this tree is someone else's code.
 Read `TAMSON.md` for how we use it and `UPSTREAM.md` for the pin and the patch
 list. Read `../tamson-vpn-core/docs/ARCHITECTURE.md` for the system context.
 
+## State after the first server build (2026-12-12)
+
+- The fork still carries **no source change**. It is pinned as `UPSTREAM.md`
+  says and runs in 31 exits on the hub.
+- Tamson builds it with `opt-level 3` through the environment
+  (`tamson-server/deploy/hub/build-rvpn.sh`), because the shipped
+  `opt-level = "z"` costs 2.3 to 2.9 times the CPU per megabyte. The
+  profile in `rvpn/Cargo.toml` is not edited. Build any client the same
+  way.
+- `UPSTREAM.md` lists what was seen while testing and not changed: two
+  per-flow log lines, the 256 KiB per-flow window in SOCKS mode, three
+  problems in the Linux TUN client, and a slow server start in distant
+  exits. Each needs the owner's decision before it becomes a patch.
+- The V7 questions are answered there: upstream already has an allow-list
+  of client keys that reloads while running, a SOCKS path and a TUN path
+  with one inner address per session, and UDP. The TUN path allows about
+  250 sessions per server.
+- Clients check the server certificate against public roots with no
+  override, so every exit needs a public certificate. Domain names are
+  replaceable data and several may be in use at once (ARCHITECTURE D19).
+- Everything found on the real machines is in
+  `../tamson-server/docs/FINDINGS.md`, section 3 for rVPN. Someone new
+  starts at `../tamson-server/docs/HANDOFF.md`.
+
 ## Rules of the fork
 
 - **Pin, do not float.** `UPSTREAM.md` holds the base commit. Never merge
