@@ -72,9 +72,8 @@ convenience; those properties are the reason we use rVPN.
 ## Scope and testing
 
 - Build `rvpn-server` for the hub and whatever client piece the relay needs.
-  The commercial license permits linking into the app, but we keep rVPN to
-  infrastructure we operate; adding it to the app build is a deliberate
-  decision, not a default.
+  The apps link the client for the hub routes (D22, owner's decision of
+  2026-12-15). Nothing else of the fork goes into an app.
 - Load-test `rvpn-server` under realistic concurrency before production; its
   capacity is unknown and is a named bottleneck (V8). Check that the transport
   works through a CDN before relying on the `cdn` entry (V11).
@@ -104,6 +103,6 @@ and carry only `sid`.
 
 - Moving the upstream pin.
 - Any patch that weakens the stealth transport.
-- Building rVPN into a distributed client artifact.
+- Building more of rVPN than its client into a distributed app.
 - Exposing the dashboard beyond localhost or with more than aggregates.
 - Relying on commercial-license terms before the license is confirmed.

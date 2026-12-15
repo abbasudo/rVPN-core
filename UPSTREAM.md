@@ -5,7 +5,9 @@
 - Upstream: https://github.com/PDG-Global/rVPN-core
 - Pinned commit: `b498ba31fe963aebc49871d8504d6166c91535fb` (upstream `main` at the time of the fork; workspace version 1.4.0; committed 2026-12-10)
 - Pinned at: 2026-12-12
-- Commercial license: `TODO: reference and date once purchased`
+- Commercial license: the owner confirmed on 2026-12-15 that Tamson has
+  permission to use rVPN, the apps included. `TODO: the license's reference and
+  date, for the record`
 
 Never merge upstream `main` blindly. To update the pin: read the upstream diff,
 build and test the hub and relay against it, then move the pin in one commit
